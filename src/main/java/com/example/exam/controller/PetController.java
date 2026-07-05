@@ -4,6 +4,12 @@ import com.example.exam.dto.AddPetRequest;
 import com.example.exam.dto.AddPetResponse;
 import com.example.exam.dto.PetResponse;
 import com.example.exam.service.PetService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -18,13 +24,11 @@ import org.springframework.web.bind.annotation.RestController;
  */
 @RestController
 @RequestMapping("/api/pet")
+@RequiredArgsConstructor
+@Tag(name = "Pet", description = "Operaciones sobre mascotas (proxy de Petstore)")
 public class PetController {
 
 	private final PetService petService;
-
-	public PetController(PetService petService) {
-		this.petService = petService;
-	}
 
 	/**
 	 * GET /api/pet/{petId}
@@ -32,6 +36,12 @@ public class PetController {
 	 * Salida: id, name, status.
 	 */
 	@GetMapping("/{petId}")
+	@Operation(summary = "Consultar una mascota por id")
+	@ApiResponses({
+			@ApiResponse(responseCode = "200", description = "Mascota encontrada"),
+			@ApiResponse(responseCode = "404", description = "Mascota no encontrada"),
+			@ApiResponse(responseCode = "502", description = "Error con la API externa")
+	})
 	public ResponseEntity<PetResponse> getPet(@PathVariable("petId") Long petId) {
 		return ResponseEntity.ok(petService.getPet(petId));
 	}
@@ -42,7 +52,13 @@ public class PetController {
 	 * Salida: transactionId, dateCreated, status, name.
 	 */
 	@PostMapping
-	public ResponseEntity<AddPetResponse> addPet(@RequestBody AddPetRequest request) {
+	@Operation(summary = "Registrar una mascota")
+	@ApiResponses({
+			@ApiResponse(responseCode = "201", description = "Mascota registrada"),
+			@ApiResponse(responseCode = "400", description = "Datos de entrada inválidos"),
+			@ApiResponse(responseCode = "502", description = "Error con la API externa")
+	})
+	public ResponseEntity<AddPetResponse> addPet(@Valid @RequestBody AddPetRequest request) {
 		return ResponseEntity.status(HttpStatus.CREATED).body(petService.addPet(request));
 	}
 }

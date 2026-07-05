@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: exam
+
+server:
+  port: 8080
+
+# URL base de la API externa de Petstore (Swagger)
+petstore:
+  base-url: https://petstore.swagger.io/v2
+
+# Documentación OpenAPI / Swagger UI
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+# Resiliencia frente a la API externa
+resilience4j:
+  retry:
+    instances:
+      petstore:
+        max-attempts: 3
+        wait-duration: 500ms
+        retry-exceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - org.springframework.web.client.ResourceAccessException
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException
+  circuitbreaker:
+    instances:
+      petstore:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+        permitted-number-of-calls-in-half-open-state: 3
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException

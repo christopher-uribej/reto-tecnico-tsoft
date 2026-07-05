@@ -11,3 +11,7 @@ out/
 
 # Sistema
 .DS_Store
+
+# Notas y enunciado (no forman parte de la entrega)
+TAREAS.md
+*.pdf
